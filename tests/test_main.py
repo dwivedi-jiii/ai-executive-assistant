@@ -2,14 +2,13 @@ from fastapi.testclient import TestClient
 
 def test_read_root(client: TestClient) -> None:
     """
-    Tests that the root endpoint (GET /) returns a valid JSON response with the welcome message.
+    Tests that the root endpoint (GET /) serves the HTML frontend dashboard.
     """
     response = client.get("/")
     assert response.status_code == 200
-    data = response.json()
-    assert "message" in data
-    assert "documentation" in data
-    assert "Welcome" in data["message"]
+    assert "text/html" in response.headers["content-type"]
+    assert "AI Executive Assistant Dashboard" in response.text
+
 
 
 def test_health_check(client: TestClient) -> None:

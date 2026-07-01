@@ -50,5 +50,12 @@ class Settings(BaseSettings):
     GOOGLE_PROJECT_ID: str
 
 
+import os
+
 # Instantiate settings so it acts as a global singleton across the application
 settings = Settings()
+
+# Allow HTTP redirect URIs during local testing (Google OAuth normally requires HTTPS)
+if settings.ENV != "production":
+    os.environ["OAUTHLIB_INSECURE_TRANSPORT"] = "1"
+

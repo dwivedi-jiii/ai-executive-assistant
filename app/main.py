@@ -1,12 +1,32 @@
+from contextlib import asynccontextmanager
 from fastapi import FastAPI, Depends, HTTPException, status
+from fastapi.responses import FileResponse
 from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 from sqlalchemy import text
 from typing import Dict, Any
+import os
+
 
 from app.core.config import settings
 from app.core.logger import logger
 from app.database.session import get_db
+from app.api.v1.router import api_router
+from app.tasks.email_sync import start_email_scheduler, shutdown_email_scheduler
+
+
+@asynccontextmanager
+async def lifespan(app: FastAPI):
+    """
+    Manages the application lifecycle events.
+    Starts background threads on startup and cleans them up on exit.
+    """
+    # Startup logic
+    start_email_scheduler()
+    yield
+    # Shutdown logic
+    shutdown_email_scheduler()
+
 
 # Initialize the FastAPI Application
 app = FastAPI(
@@ -15,7 +35,13 @@ app = FastAPI(
     version="1.0.0",
     docs_url="/docs",
     redoc_url="/redoc",
+    lifespan=lifespan,
 )
+
+# Register central routers
+app.include_router(api_router, prefix=settings.API_V1_STR)
+
+
 
 # Configure CORS Middleware
 # Allows request sharing between different domains (e.g. if we build a React/Next.js frontend later)
@@ -29,14 +55,12 @@ app.add_middleware(
 
 
 @app.get("/", tags=["General"])
-async def root() -> Dict[str, str]:
+async def root() -> FileResponse:
     """
-    Root endpoint offering a simple welcome message.
+    Serves the premium dashboard user interface directly at the root URL.
     """
-    return {
-        "message": f"Welcome to the {settings.PROJECT_NAME} API!",
-        "documentation": "/docs"
-    }
+    html_path = os.path.join(os.path.dirname(__file__), "static", "index.html")
+    return FileResponse(html_path)
 
 
 @app.get("/health", tags=["Monitoring"], status_code=status.HTTP_200_OK)

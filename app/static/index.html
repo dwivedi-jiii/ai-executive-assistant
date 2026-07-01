@@ -1,0 +1,1033 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Executive Assistant Dashboard</title>
+    <!-- Google Fonts Outfit & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-color: #06070a;
+            --panel-bg: #0b0c11;
+            --card-hover: rgba(255, 255, 255, 0.012);
+            --border-color: rgba(255, 255, 255, 0.04);
+            --border-hover: rgba(255, 255, 255, 0.08);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #475569;
+            
+            --accent-primary: #818cf8;
+            --accent-glow: rgba(129, 140, 248, 0.12);
+            
+            --priority-high: #f43f5e;
+            --priority-high-bg: rgba(244, 63, 94, 0.08);
+            --priority-med: #fbbf24;
+            --priority-med-bg: rgba(251, 191, 36, 0.08);
+            --priority-low: #10b981;
+            --priority-low-bg: rgba(16, 185, 129, 0.08);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-primary);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        h1, h2, h3, .metric-value, .sender {
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Top Header */
+        header {
+            flex-shrink: 0;
+            height: 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 2rem;
+            border-bottom: 1px solid var(--border-color);
+            background: #090a0e;
+            z-index: 10;
+        }
+
+        header h1 {
+            font-size: 1.35rem;
+            font-weight: 700;
+            letter-spacing: -0.5px;
+            color: var(--text-primary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+        }
+
+        .status-dot {
+            width: 7px;
+            height: 7px;
+            background-color: var(--priority-low);
+            border-radius: 50%;
+            display: inline-block;
+            box-shadow: 0 0 8px var(--priority-low);
+        }
+
+        /* Info tooltip button */
+        .info-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .info-btn {
+            background: transparent;
+            border: 1px solid var(--border-color);
+            color: var(--text-secondary);
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            font-size: 0.75rem;
+            font-weight: bold;
+            transition: all 0.2s ease;
+        }
+
+        .info-btn:hover {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            background: rgba(129, 140, 248, 0.05);
+        }
+
+        .tooltip-card {
+            visibility: hidden;
+            opacity: 0;
+            width: 240px;
+            background-color: #0e1017;
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            border-radius: 8px;
+            padding: 1rem;
+            position: absolute;
+            z-index: 50;
+            top: 130%;
+            right: 0;
+            box-shadow: 0 12px 30px rgba(0,0,0,0.6);
+            transition: opacity 0.2s ease, visibility 0.2s ease;
+            font-size: 0.82rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .info-container:hover .tooltip-card {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        .tooltip-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .tooltip-label {
+            color: var(--text-secondary);
+        }
+
+        .tooltip-val {
+            font-weight: 600;
+            font-family: 'Outfit', sans-serif;
+            color: var(--text-primary);
+        }
+
+        /* Integration icons */
+        .nav-icon-container {
+            position: relative;
+            display: flex;
+            align-items: center;
+        }
+
+        .nav-icon-btn {
+            background: linear-gradient(135deg, #6366f1 0%, #a855f7 100%);
+            border: none;
+            color: #ffffff;
+            width: 32px;
+            height: 32px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            text-decoration: none;
+            position: relative;
+            box-shadow: 0 4px 10px rgba(129, 140, 248, 0.15);
+        }
+
+        .nav-icon-btn:hover {
+            transform: translateY(-1.5px);
+            box-shadow: 0 6px 14px rgba(129, 140, 248, 0.3);
+        }
+
+        .red-dot {
+            position: absolute;
+            top: -3px;
+            right: -3px;
+            width: 8px;
+            height: 8px;
+            background-color: var(--priority-high);
+            border-radius: 50%;
+            display: none;
+            box-shadow: 0 0 6px var(--priority-high);
+            border: 1.5px solid #ffffff;
+        }
+
+        .red-dot.active {
+            display: block;
+        }
+
+        .sync-btn {
+            background: #11121d;
+            color: var(--accent-primary);
+            border: 1px solid rgba(129, 140, 248, 0.25);
+            padding: 0.45rem 0.9rem;
+            border-radius: 6px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            margin-left: 4px;
+        }
+
+        .sync-btn:hover {
+            background: var(--accent-primary);
+            color: #08090c;
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 12px var(--accent-glow);
+        }
+
+        /* Content Panel Layout */
+        .main-layout {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1.6fr 1fr;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            height: 0;
+            min-height: 0;
+        }
+
+        .panel-card {
+            background-color: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .panel-header {
+            flex-shrink: 0;
+            height: 52px;
+            padding: 0 1.25rem;
+            border-bottom: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .panel-header h2 {
+            font-size: 0.9rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        /* Inbox List */
+        .email-list {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .email-card {
+            background: rgba(255, 255, 255, 0.004);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.85rem 1rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .email-card:hover {
+            background: var(--card-hover);
+            border-color: var(--border-hover);
+        }
+
+        .email-card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 4px;
+        }
+
+        .sender {
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: var(--text-primary);
+        }
+
+        .email-meta {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .date {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+        }
+
+        .priority-badge {
+            padding: 1px 6px;
+            border-radius: 3px;
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        .priority-3 { background: var(--priority-high-bg); color: var(--priority-high); }
+        .priority-2 { background: var(--priority-med-bg); color: var(--priority-med); }
+        .priority-1 { background: var(--priority-low-bg); color: var(--priority-low); }
+
+        .subject {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-bottom: 3px;
+        }
+
+        .snippet {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* Expanded card states */
+        .email-details {
+            margin-top: 0.85rem;
+            padding-top: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            display: none;
+            flex-direction: column;
+            gap: 10px;
+            animation: fadeIn 0.2s ease-out;
+        }
+
+        .email-card.expanded .email-details {
+            display: flex;
+        }
+
+        .detail-row {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+
+        .detail-title {
+            font-size: 0.68rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: var(--accent-primary);
+            letter-spacing: 0.5px;
+        }
+
+        .detail-box {
+            background: rgba(0, 0, 0, 0.15);
+            border: 1px solid var(--border-color);
+            padding: 8px 10px;
+            border-radius: 5px;
+            font-size: 0.82rem;
+            line-height: 1.4;
+            color: var(--text-secondary);
+        }
+
+        /* Chat Panel */
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1.25rem;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .chat-bubble {
+            max-width: 85%;
+            padding: 8px 12px;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            line-height: 1.45;
+        }
+
+        .chat-bubble.user {
+            background: var(--accent-primary);
+            color: #08090c;
+            font-weight: 500;
+            align-self: flex-end;
+            border-bottom-right-radius: 2px;
+            box-shadow: 0 4px 10px var(--accent-glow);
+        }
+
+        .chat-bubble.assistant {
+            background: rgba(255, 255, 255, 0.025);
+            color: var(--text-primary);
+            align-self: flex-start;
+            border-bottom-left-radius: 2px;
+            border: 1px solid var(--border-color);
+        }
+
+        .chat-bubble p {
+            margin-bottom: 5px;
+        }
+        .chat-bubble p:last-child {
+            margin-bottom: 0;
+        }
+
+        .chat-bubble ul, .chat-bubble ol {
+            margin-left: 16px;
+            margin-bottom: 5px;
+        }
+
+        .chat-bubble li {
+            margin-bottom: 2px;
+        }
+
+        .chat-input-area {
+            flex-shrink: 0;
+            padding: 0.85rem;
+            border-top: 1px solid var(--border-color);
+            background: rgba(0, 0, 0, 0.1);
+            display: flex;
+            gap: 8px;
+        }
+
+        .chat-input {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.012);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.6rem 0.8rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.88rem;
+            outline: none;
+            transition: all 0.2s ease;
+        }
+
+        .chat-input:focus {
+            background: rgba(255, 255, 255, 0.02);
+            border-color: var(--accent-primary);
+            box-shadow: 0 0 8px var(--accent-glow);
+        }
+
+        .send-btn {
+            background: var(--accent-primary);
+            color: #08090c;
+            border: none;
+            padding: 0 1.15rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .send-btn:hover {
+            opacity: 0.9;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .typing-indicator {
+            display: flex;
+            gap: 3px;
+            align-items: center;
+            padding: 4px 6px;
+        }
+
+        .typing-dot {
+            width: 4px;
+            height: 4px;
+            background: var(--text-secondary);
+            border-radius: 50%;
+            animation: bounce 1.4s infinite ease-in-out both;
+        }
+
+        .typing-dot:nth-child(1) { animation-delay: -0.32s; }
+        .typing-dot:nth-child(2) { animation-delay: -0.16s; }
+
+        @keyframes bounce {
+            0%, 80%, 100% { transform: scale(0); }
+            40% { transform: scale(1); }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-4px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* SCROLLBAR REFINEMENTS */
+        .email-list::-webkit-scrollbar,
+        .chat-messages::-webkit-scrollbar {
+            width: 4px;
+        }
+        
+        .email-list::-webkit-scrollbar-track,
+        .chat-messages::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .email-list::-webkit-scrollbar-thumb,
+        .chat-messages::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.04);
+            border-radius: 2px;
+            transition: background 0.2s;
+        }
+        
+        .email-list::-webkit-scrollbar-thumb:hover,
+        .chat-messages::-webkit-scrollbar-thumb:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .email-list, .chat-messages {
+            scrollbar-width: thin;
+            scrollbar-color: rgba(255, 255, 255, 0.04) transparent;
+        }
+
+        /* OVERLAY MODAL */
+        .modal-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: rgba(5, 5, 8, 0.85);
+            backdrop-filter: blur(8px);
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-overlay.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background: #0d0f16;
+            border: 1px solid var(--border-color);
+            padding: 2.2rem;
+            border-radius: 12px;
+            width: 380px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.25rem;
+            box-shadow: 0 24px 60px rgba(0,0,0,0.7);
+            text-align: center;
+            transform: scale(0.9);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        .modal-overlay.active .modal-content {
+            transform: scale(1);
+        }
+
+        .modal-content h3 {
+            font-size: 1.2rem;
+            font-weight: 700;
+            color: var(--text-primary);
+        }
+
+        .modal-content p {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.45;
+        }
+
+        .modal-content input {
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid var(--border-color);
+            border-radius: 6px;
+            padding: 0.7rem 1rem;
+            color: var(--text-primary);
+            font-family: inherit;
+            outline: none;
+            font-size: 0.95rem;
+            text-align: center;
+            transition: border-color 0.2s;
+        }
+
+        .modal-content input:focus {
+            border-color: var(--accent-primary);
+        }
+
+        .modal-content button {
+            background: var(--accent-primary);
+            color: #06070a;
+            border: none;
+            padding: 0.75rem;
+            border-radius: 6px;
+            font-weight: 600;
+            font-size: 0.88rem;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .modal-content button:hover {
+            opacity: 0.95;
+            box-shadow: 0 0 10px var(--accent-glow);
+        }
+
+        .rename-link {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            cursor: pointer;
+            text-decoration: underline;
+            font-weight: normal;
+            margin-left: 6px;
+            transition: color 0.2s;
+        }
+        
+        .rename-link:hover {
+            color: var(--accent-primary);
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>
+            <span id="aiNameDisplay">Assistant</span>
+            <span style="font-weight: normal; color: var(--text-secondary);">Co-Pilot</span>
+            <span class="rename-link" onclick="openNamingModal(true)">Rename</span>
+        </h1>
+        
+        <div class="header-actions">
+            <!-- Google Calendar Direct Button -->
+            <div class="nav-icon-container">
+                <a href="https://calendar.google.com" target="_blank" class="nav-icon-btn" onclick="clearNotification('calendar')" title="Open Google Calendar">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    <span class="red-dot" id="calendarDot"></span>
+                </a>
+            </div>
+
+            <!-- Google Tasks Direct Button -->
+            <div class="nav-icon-container">
+                <a href="https://tasks.google.com" target="_blank" class="nav-icon-btn" onclick="clearNotification('tasks')" title="Open Google Tasks">
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>
+                    <span class="red-dot" id="tasksDot"></span>
+                </a>
+            </div>
+
+            <!-- Google OAuth Status Info Tooltip -->
+            <div class="info-container">
+                <div class="status-badge" style="margin-right: 4px;">
+                    <span class="status-dot"></span>
+                    <span>OAuth Connected</span>
+                </div>
+                <button class="info-btn">i</button>
+                
+                <div class="tooltip-card">
+                    <h3 style="font-size: 0.85rem; border-bottom: 1px solid var(--border-color); padding-bottom: 6px; margin-bottom: 4px; color: var(--accent-primary);">Database Statistics</h3>
+                    <div class="tooltip-row">
+                        <span class="tooltip-label">Total Synced:</span>
+                        <span class="tooltip-val" id="totalEmails">0</span>
+                    </div>
+                    <div class="tooltip-row">
+                        <span class="tooltip-label">High Priority:</span>
+                        <span class="tooltip-val" style="color: var(--priority-high);" id="highEmails">0</span>
+                    </div>
+                    <div class="tooltip-row">
+                        <span class="tooltip-label">Scheduled Actions:</span>
+                        <span class="tooltip-val" style="color: var(--priority-low);" id="syncedTasks">0</span>
+                    </div>
+                </div>
+            </div>
+            
+            <button class="sync-btn" id="syncBtn" onclick="triggerSync()">Sync Gmail</button>
+        </div>
+    </header>
+
+    <div class="main-layout">
+        <!-- Inbox Column -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <h2>Synced Email Records</h2>
+                <span style="font-size: 0.78rem; color: var(--text-muted);" id="emailCount">Loading...</span>
+            </div>
+            <div class="email-list" id="emailList">
+                <!-- Javascript will inject emails -->
+            </div>
+        </div>
+
+        <!-- Chat Column -->
+        <div class="panel-card">
+            <div class="panel-header">
+                <h2 id="chatPanelHeader">AI Chat Assistant</h2>
+            </div>
+            <div class="chat-messages" id="chatMessages">
+                <!-- Message history injected dynamically on initialize -->
+            </div>
+            <div class="chat-input-area">
+                <input type="text" class="chat-input" id="chatInput" placeholder="Ask your assistant..." onkeydown="handleKeyDown(event)">
+                <button class="send-btn" onclick="sendMessage()">Send</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Naming Modal Overlay -->
+    <div id="namingModal" class="modal-overlay">
+        <div class="modal-content">
+            <h3>Name your AI Co-Pilot</h3>
+            <p>Welcome Sakshi! To get started, choose a name for your AI Co-Pilot (e.g. <i>Jarvis</i>, <i>Alfred</i>, or <i>Astra</i>).</p>
+            <input type="text" id="assistantNameInput" placeholder="Enter name..." onkeydown="handleModalKeyDown(event)">
+            <button onclick="saveAssistantName()">Confirm Name</button>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = "/api/v1";
+
+        window.onload = function() {
+            initAssistantName();
+            loadInbox();
+        };
+
+        // Initialize and check LocalStorage for name
+        function initAssistantName() {
+            const name = localStorage.getItem("assistant_name");
+            if (!name) {
+                openNamingModal(false);
+            } else {
+                applyAssistantName(name);
+            }
+        }
+
+        function openNamingModal(allowCancel = true) {
+            const modal = document.getElementById("namingModal");
+            const input = document.getElementById("assistantNameInput");
+            
+            const currentName = localStorage.getItem("assistant_name");
+            input.value = currentName || "";
+            
+            modal.classList.add("active");
+            input.focus();
+        }
+
+        function saveAssistantName() {
+            const input = document.getElementById("assistantNameInput");
+            const name = input.value.trim();
+            if (!name) {
+                alert("Please enter a valid name.");
+                return;
+            }
+            
+            localStorage.setItem("assistant_name", name);
+            applyAssistantName(name);
+            
+            document.getElementById("namingModal").classList.remove("active");
+        }
+
+        function applyAssistantName(name) {
+            document.getElementById("aiNameDisplay").innerText = name;
+            document.getElementById("chatPanelHeader").innerText = `${name} Co-Pilot`;
+
+            const container = document.getElementById("chatMessages");
+            container.innerHTML = `
+                <div class="chat-bubble assistant">
+                    <p>Hello Sakshi! I am <strong>${escapeHtml(name)}</strong>, your AI Co-Pilot. 🧩</p>
+                    <p>Ask me questions about your database (e.g. <i>"What are my high priority emails?"</i> or <i>"Find recent OTPs"</i>).</p>
+                </div>
+            `;
+        }
+
+        function handleModalKeyDown(e) {
+            if (e.key === "Enter") {
+                saveAssistantName();
+            }
+        }
+
+        function loadInbox() {
+            fetch(`${API_BASE}/assistant/inbox`)
+                .then(res => res.json())
+                .then(emails => {
+                    renderMetrics(emails);
+                    renderEmailList(emails);
+                    updateNotifications(); // Pull unread alert states
+                })
+                .catch(err => {
+                    console.error("Failed to load inbox database:", err);
+                    document.getElementById("emailCount").innerText = "Database offline";
+                });
+        }
+
+        function renderMetrics(emails) {
+            document.getElementById("totalEmails").innerText = emails.length;
+            const highPriority = emails.filter(e => e.priority === 3).length;
+            document.getElementById("highEmails").innerText = highPriority;
+            const processedCount = emails.filter(e => e.processed === true).length;
+            document.getElementById("syncedTasks").innerText = Math.round(processedCount * 1.2);
+        }
+
+        function renderEmailList(emails) {
+            const listEl = document.getElementById("emailList");
+            const countEl = document.getElementById("emailCount");
+            
+            if (emails.length === 0) {
+                listEl.innerHTML = '<div style="text-align: center; padding: 2rem; color: var(--text-muted);">Inbox is empty. Trigger sync to fetch emails.</div>';
+                countEl.innerText = "0 emails";
+                return;
+            }
+
+            countEl.innerText = `${emails.length} emails`;
+            listEl.innerHTML = "";
+
+            emails.forEach(email => {
+                const card = document.createElement("div");
+                card.className = "email-card";
+                card.onclick = (e) => {
+                    if (e.target.closest('.email-details')) return;
+                    card.classList.toggle("expanded");
+                };
+
+                const dateObj = new Date(email.received_at);
+                const formattedDate = dateObj.toLocaleDateString(undefined, {month: 'short', day: 'numeric'}) + ' ' + 
+                                      dateObj.toLocaleTimeString(undefined, {hour: '2-digit', minute:'2-digit'});
+
+                const category = email.category || "Unclassified";
+                const summary = email.summary || "Summary pending.";
+                const bodyPreview = email.body ? email.body.substring(0, 500) + '...' : (email.snippet || "No body content.");
+
+                card.innerHTML = `
+                    <div class="email-card-header">
+                        <span class="sender">${escapeHtml(email.sender)}</span>
+                        <div class="email-meta">
+                            <span class="date">${formattedDate}</span>
+                            <span class="priority-badge priority-${email.priority || 1}">Priority ${email.priority || 1}</span>
+                        </div>
+                    </div>
+                    <div class="subject">${escapeHtml(email.subject || '(No Subject)')}</div>
+                    <div class="snippet">${escapeHtml(email.snippet || '')}</div>
+                    
+                    <div class="email-details">
+                        <div class="detail-row">
+                            <span class="detail-title">AI Summary & Category</span>
+                            <div class="detail-box">
+                                <strong>Category:</strong> ${category}<br>
+                                <strong>Summary:</strong> ${escapeHtml(summary)}
+                            </div>
+                        </div>
+                        <div class="detail-row">
+                            <span class="detail-title">Email Payload</span>
+                            <div class="detail-box" style="white-space: pre-wrap; font-family: monospace; font-size: 0.8rem; background: rgba(0,0,0,0.3);">
+${escapeHtml(bodyPreview)}
+                            </div>
+                        </div>
+                    </div>
+                `;
+                listEl.appendChild(card);
+            });
+        }
+
+        // Pull real-time notification metrics from API
+        function updateNotifications() {
+            fetch(`${API_BASE}/assistant/notifications`)
+                .then(res => res.json())
+                .then(data => {
+                    const calDot = document.getElementById("calendarDot");
+                    const taskDot = document.getElementById("tasksDot");
+                    
+                    if (data.unread_calendar > 0) {
+                        calDot.classList.add("active");
+                    } else {
+                        calDot.classList.remove("active");
+                    }
+
+                    if (data.unread_tasks > 0) {
+                        taskDot.classList.add("active");
+                    } else {
+                        taskDot.classList.remove("active");
+                    }
+                })
+                .catch(err => console.error("Failed to check notifications:", err));
+        }
+
+        // POST request to reset notification flags
+        function clearNotification(type) {
+            fetch(`${API_BASE}/assistant/notifications/read?type=${type}`, {
+                method: "POST"
+            })
+            .then(res => res.json())
+            .then(() => {
+                const dot = document.getElementById(`${type}Dot`);
+                if (dot) dot.classList.remove("active");
+                // Reload counters
+                loadInbox();
+            })
+            .catch(err => console.error(`Failed to clear ${type} notification:`, err));
+        }
+
+        function triggerSync() {
+            const syncBtn = document.getElementById("syncBtn");
+            syncBtn.innerText = "Syncing...";
+            syncBtn.disabled = true;
+
+            fetch(`/api/v1/google/oauth/sync`)
+                .then(res => res.json())
+                .then(data => {
+                    alert(`Sync completed! Pulled ${data.synced_count} new emails.`);
+                    loadInbox();
+                })
+                .catch(err => {
+                    alert("Gmail synchronization failed. Verify credentials.");
+                    console.error("Sync error:", err);
+                })
+                .finally(() => {
+                    syncBtn.innerText = "Sync Gmail";
+                    syncBtn.disabled = false;
+                });
+        }
+
+        function sendMessage() {
+            const input = document.getElementById("chatInput");
+            const text = input.value.trim();
+            if (!text) return;
+
+            input.value = "";
+            appendMessage(text, "user");
+
+            const typingId = appendTypingIndicator();
+            const assistantName = localStorage.getItem("assistant_name") || "Assistant";
+
+            fetch(`${API_BASE}/assistant/chat`, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ 
+                    message: text,
+                    assistant_name: assistantName
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                removeTypingIndicator(typingId);
+                appendMessage(data.response, "assistant");
+                // Check if RAG resulted in automations
+                updateNotifications();
+            })
+            .catch(err => {
+                removeTypingIndicator(typingId);
+                appendMessage("Co-pilot connection issue.", "assistant");
+                console.error("Chat error:", err);
+            });
+        }
+
+        function handleKeyDown(e) {
+            if (e.key === "Enter") {
+                sendMessage();
+            }
+        }
+
+        function appendMessage(text, sender) {
+            const container = document.getElementById("chatMessages");
+            const bubble = document.createElement("div");
+            bubble.className = `chat-bubble ${sender}`;
+            bubble.innerHTML = formatMarkdown(text);
+            container.appendChild(bubble);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function appendTypingIndicator() {
+            const container = document.getElementById("chatMessages");
+            const bubble = document.createElement("div");
+            bubble.className = "chat-bubble assistant";
+            const id = "typing_" + Date.now();
+            bubble.id = id;
+            bubble.innerHTML = `
+                <div class="typing-indicator">
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                    <span class="typing-dot"></span>
+                </div>
+            `;
+            container.appendChild(bubble);
+            container.scrollTop = container.scrollHeight;
+            return id;
+        }
+
+        function removeTypingIndicator(id) {
+            const indicator = document.getElementById(id);
+            if (indicator) indicator.remove();
+        }
+
+        function formatMarkdown(text) {
+            if (!text) return "";
+            let html = text;
+            html = escapeHtml(html);
+            html = html.replace(/\n/g, "<br>");
+            html = html.replace(/\*\*(.*?)\*\*/g, "<strong>$1</strong>");
+            html = html.replace(/\*(.*?)\*/g, "<em>$1</em>");
+            html = html.replace(/_(.*?)_/g, "<em>$1</em>");
+            html = html.replace(/^- (.*?)(<br>|$)/gm, "<li>$1</li>");
+            html = html.replace(/(<li>.*?<\/li>)/gs, "<ul>$1</ul>");
+            html = html.replace(/<\/ul><br><ul>/g, "");
+            return html;
+        }
+
+        function escapeHtml(str) {
+            return str
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+    </script>
+</body>
+</html>

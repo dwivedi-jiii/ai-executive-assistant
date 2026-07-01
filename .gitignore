@@ -51,6 +51,8 @@ auth_token.json
 credentials.json
 token.json
 postgres_data/
+app/data/
+oauth_error.txt
 
 # VS Code settings
 .vscode/
